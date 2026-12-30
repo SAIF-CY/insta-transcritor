@@ -1,0 +1,2068 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f1ebde" />
+  <meta name="description" content="Transcreva vídeos do Instagram ou arquivos de áudio em um .txt, 100% no seu computador." />
+  <title>Insta Transcritor — link ou vídeo → .txt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23181511'/%3E%3Cpath d='M14 34v-4M21 40V24M28 46V18M35 38V26' stroke='%23f1ebde' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M42 27h10M42 37h8' stroke='%23dc4a25' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #f1ebde;
+      --paper-2: #e6ddca;
+      --card: #fbf8f1;
+      --white: #fffdf8;
+      --ink: #181511;
+      --ink-2: #5b5347;
+      --ink-3: #867c6e;
+      --line: rgba(24, 21, 17, 0.14);
+      --line-strong: rgba(24, 21, 17, 0.3);
+      --accent: #dc4a25;
+      --accent-dark: #b43616;
+      --accent-soft: rgba(220, 74, 37, 0.09);
+      --accent-ink: #fff8ef;
+      --ok: #2f6b50;
+      --error: #a9241b;
+      --error-bg: #fbe9e4;
+      --error-line: rgba(169, 36, 27, 0.25);
+      --radius: 22px;
+      --radius-md: 14px;
+      --radius-sm: 12px;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --font-body: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 160ms;
+      --t-mid: 320ms;
+      --shadow: 0 34px 70px -40px rgba(24, 21, 17, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      background:
+        radial-gradient(1100px 620px at 88% -12%, rgba(220, 74, 37, 0.11), transparent 62%),
+        radial-gradient(900px 540px at -12% 112%, rgba(47, 107, 80, 0.09), transparent 62%),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    [hidden] { display: none !important; }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 100%);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 64px) clamp(20px, 4vw, 48px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(32px, 6vw, 80px);
+      align-items: center;
+    }
+
+    /* ---------- Coluna esquerda ---------- */
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 24px;
+      color: var(--ink);
+    }
+
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      background: rgba(251, 248, 241, 0.55);
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(47, 107, 80, 0.15);
+    }
+
+    .eyebrow {
+      margin: clamp(34px, 7vh, 68px) 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .eyebrow .arrow { color: var(--accent); }
+
+    h1 {
+      margin: 18px 0 20px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.7rem, 5.5vw, 4.7rem);
+      line-height: 0.99;
+      letter-spacing: -0.028em;
+      text-wrap: balance;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 44ch;
+      font-size: clamp(0.98rem, 1.15vw, 1.06rem);
+      line-height: 1.62;
+      color: var(--ink-2);
+    }
+
+    .steps {
+      list-style: none;
+      margin: 30px 0 0;
+      padding: 0;
+      max-width: 450px;
+      border-top: 1px solid var(--line);
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-num {
+      padding-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-dark);
+    }
+
+    .steps strong {
+      display: block;
+      font-size: 0.85rem;
+      letter-spacing: -0.005em;
+    }
+
+    .steps span:not(.step-num) {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      color: var(--ink-3);
+    }
+
+    .hero-foot {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .hero-foot .dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(47, 107, 80, 0.14);
+    }
+
+    /* ---------- Painel / formulário ---------- */
+
+    .panel {
+      position: relative;
+      padding: clamp(22px, 3vw, 32px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      height: 4px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(90deg, var(--accent), #eda03c 46%, transparent 88%);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .panel-kicker {
+      margin: 0 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.65rem, 2.4vw, 1.95rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .lang {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .lang select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 34px;
+      padding: 6px 28px 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background-color: var(--white);
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+        linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 53%, calc(100% - 10px) 53%;
+      background-size: 4px 4px, 4px 4px;
+      background-repeat: no-repeat;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .lang select:hover { border-color: var(--line-strong); }
+    .lang select:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 74, 37, 0.17);
+    }
+    .lang select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      color: var(--ink);
+    }
+
+    .url-input {
+      width: 100%;
+      min-height: 47px;
+      padding: 12px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.92rem;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .url-input::placeholder { color: #a09584; }
+
+    .url-input:hover:not(:disabled) { border-color: rgba(24, 21, 17, 0.48); }
+
+    .url-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 74, 37, 0.16);
+    }
+
+    .url-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .hint {
+      margin: 0;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--ink-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background-color var(--t-fast) var(--ease-out),
+        border-color var(--t-fast) var(--ease-out),
+        color var(--t-fast) var(--ease-out),
+        transform var(--t-fast) var(--ease-out),
+        box-shadow var(--t-fast) var(--ease-out);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+      box-shadow: 0 10px 20px -14px rgba(24, 21, 17, 0.7);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(24, 21, 17, 0.055);
+      border-color: var(--ink);
+    }
+
+    .btn .arrow { transition: transform var(--t-fast) var(--ease-out); }
+    .btn:hover:not(:disabled) .arrow { transform: translateX(3px); }
+
+    .field .btn { margin-top: 4px; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 20px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(241, 235, 222, 0.62);
+    }
+
+    .mode-tab {
+      min-height: 36px;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .mode-tab:hover:not(:disabled) {
+      color: var(--ink);
+      background: rgba(24, 21, 17, 0.05);
+    }
+
+    .mode-tab[aria-pressed="true"] {
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: 0 2px 8px -4px rgba(24, 21, 17, 0.35), inset 0 0 0 1px var(--line);
+    }
+
+    .mode-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .mode-tab:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .mode-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-panel[hidden] { display: none; }
+
+    .field-label-soft {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .field-label-soft span { font-weight: 500; color: var(--ink-3); }
+
+    .url-input-small {
+      max-width: 180px;
+      min-height: 42px;
+    }
+
+    .order-select {
+      width: 100%;
+      max-width: 280px;
+      min-height: 42px;
+      padding: 10px 12px;
+    }
+
+    /* ---------- Lote de perfil ---------- */
+
+    .batch {
+      margin-top: 22px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+    }
+
+    .batch.is-error {
+      background: var(--error-bg);
+      border-color: var(--error-line);
+    }
+
+    .batch.is-error .progress { display: none; }
+
+    .batch-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .batch-kicker {
+      margin: 0 0 3px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      overflow-wrap: anywhere;
+    }
+
+    .batch-title {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .batch.is-error .batch-title { color: var(--error); }
+
+    .batch-count {
+      flex: none;
+      padding-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .progress {
+      height: 7px;
+      margin-top: 12px;
+      border-radius: 999px;
+      background: rgba(24, 21, 17, 0.1);
+      overflow: hidden;
+    }
+
+    .progress > i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), #eda03c);
+      transition: width 0.4s var(--ease-out);
+    }
+
+    .batch-sub {
+      margin: 9px 0 0;
+      font-size: 0.73rem;
+      line-height: 1.5;
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+
+    .batch.is-error .batch-sub { color: #64201a; }
+
+    .batch-link {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      line-height: 1.45;
+      color: var(--ink-3);
+      overflow-wrap: anywhere;
+    }
+
+    .batch-warning {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(220, 74, 37, 0.22);
+      border-radius: 8px;
+      background: rgba(220, 74, 37, 0.08);
+      font-size: 0.7rem;
+      line-height: 1.5;
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+
+    .batch-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .batch-actions .btn {
+      width: auto;
+      min-height: 34px;
+      padding: 7px 14px;
+      font-size: 0.74rem;
+    }
+
+    .batch-actions .btn[hidden],
+    .batch-warning[hidden],
+    .batch-link[hidden] { display: none; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .drop-wrap { position: relative; }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      background: rgba(241, 235, 222, 0.45);
+      cursor: pointer;
+      transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .dropzone.is-drag {
+      border-color: var(--accent);
+      background: rgba(220, 74, 37, 0.12);
+      transform: scale(1.006);
+    }
+
+    .dropzone.has-file {
+      border-style: solid;
+      border-color: var(--line-strong);
+      background: var(--white);
+    }
+
+    .dropzone.is-disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .drop-icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--paper);
+      color: var(--ink-2);
+    }
+
+    .dropzone.has-file .drop-icon {
+      background: var(--accent-soft);
+      border-color: rgba(220, 74, 37, 0.28);
+      color: var(--accent-dark);
+    }
+
+    .drop-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding-right: 22px;
+    }
+
+    .drop-copy strong {
+      font-size: 0.85rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .drop-copy span {
+      font-size: 0.71rem;
+      line-height: 1.4;
+      color: var(--ink-3);
+    }
+
+    .file-clear {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--ink-2);
+      font-size: 1.05rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    .file-clear:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .file-clear:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Status ---------- */
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 22px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+    }
+
+    .status.is-error {
+      display: block;
+      background: var(--error-bg);
+      border-color: var(--error-line);
+    }
+
+    .status.is-error .bars { display: none; }
+
+    .bars {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 28px;
+    }
+
+    .bars i {
+      display: block;
+      width: 3px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: eq 0.9s ease-in-out infinite alternate;
+    }
+
+    .bars i:nth-child(2) { animation-delay: -0.22s; }
+    .bars i:nth-child(3) { animation-delay: -0.48s; }
+    .bars i:nth-child(4) { animation-delay: -0.12s; }
+    .bars i:nth-child(5) { animation-delay: -0.6s; }
+    .bars i:nth-child(6) { animation-delay: -0.34s; }
+    .bars i:nth-child(7) { animation-delay: -0.78s; }
+
+    @keyframes eq {
+      from { height: 5px; opacity: 0.45; }
+      to { height: 26px; opacity: 1; }
+    }
+
+    .status-copy { min-width: 0; }
+
+    .status-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .status-sub {
+      margin: 3px 0 0;
+      font-size: 0.73rem;
+      line-height: 1.5;
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+
+    .status.is-error .status-title { color: var(--error); }
+    .status.is-error .status-sub { color: #64201a; }
+
+    .elapsed { color: var(--ink-3); white-space: nowrap; }
+
+    /* ---------- Resultado ---------- */
+
+    .result {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      animation: rise var(--t-mid) var(--ease-out) backwards;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .result-meta {
+      padding-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .paper {
+      max-height: 240px;
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: #2a251f;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+    }
+
+    .paper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .saved {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 8px;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(47, 107, 80, 0.24);
+      border-radius: 10px;
+      background: rgba(47, 107, 80, 0.08);
+      font-size: 0.73rem;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .saved .dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(47, 107, 80, 0.14);
+    }
+
+    .saved code {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .saved a {
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-underline-offset: 2px;
+    }
+
+    .saved a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-actions .btn { flex: 1; }
+
+    /* ---------- Entrada ---------- */
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+
+
+    /* ---------- Responsivo ---------- */
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        align-content: start;
+        padding-top: 26px;
+      }
+
+      .eyebrow { margin-top: 26px; }
+
+      h1 {
+        margin: 12px 0 14px;
+        font-size: clamp(2.35rem, 9vw, 3.4rem);
+      }
+
+      .steps { display: none; }
+
+      .hero-foot { margin-top: 16px; }
+    }
+
+    @media (max-width: 420px) {
+      .panel { padding: 20px 16px; }
+      .panel-head { gap: 10px; }
+      .result-actions { flex-direction: column; }
+      .badge { font-size: 0.55rem; padding: 4px 8px; }
+      .brand-name { font-size: 0.66rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .bars i { animation: none; height: 16px; opacity: 0.85; }
+      .bars i:nth-child(2n) { height: 9px; }
+      .bars i:nth-child(3n) { height: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero" aria-labelledby="titulo">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="34" height="24" viewBox="0 0 34 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 13v-2M8 18V6M13 21V3M18 16V8M23 13v-2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M27 9h5M27 15h4" stroke="#dc4a25" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Insta Transcritor</span>
+        <span class="badge">100% local</span>
+      </header>
+
+      <p class="eyebrow">
+        <span>Instagram</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <span>transcrição.txt</span>
+      </p>
+
+      <h1 id="titulo">A fala vira <em>texto.</em><br />O arquivo fica com você.</h1>
+
+      <p class="lede">
+        Cole um link, o @ de um perfil ou envie o vídeo. O áudio é transcrito no seu computador —
+        sem API paga, sem conta e sem nada indo para a nuvem.
+      </p>
+
+      <ol class="steps" aria-label="Como funciona">
+        <li>
+          <span class="step-num">01</span>
+          <div>
+            <strong>Cole um link ou o @ do criador</strong>
+            <span>Reels e posts públicos. No perfil, todos os Reels entram em um único .txt.</span>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <div>
+            <strong>Se o Instagram bloquear, envie o arquivo</strong>
+            <span>MP4, MOV, MP3, WAV, M4A e outros formatos comuns.</span>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <div>
+            <strong>Receba a transcrição em .txt</strong>
+            <span>Salva em insta-transcritor/saidas/ e o download começa sozinho.</span>
+          </div>
+        </li>
+      </ol>
+
+      <footer class="hero-foot">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="engine-info">Processamento local · faster-whisper</span>
+      </footer>
+    </section>
+
+    <section class="panel" aria-label="Transcrição">
+      <form id="form" novalidate>
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Nova transcrição</p>
+            <h2>Traga o áudio.</h2>
+          </div>
+          <label class="lang" for="language">
+            <span>Idioma</span>
+            <select id="language" name="language">
+              <option value="pt" selected>Português</option>
+              <option value="auto">Detectar</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mode-tabs" role="group" aria-label="Tipo de entrada">
+          <button class="mode-tab is-active" type="button" data-mode="link" aria-pressed="true">Link único</button>
+          <button class="mode-tab" type="button" data-mode="perfil" aria-pressed="false">Perfil (@)</button>
+          <button class="mode-tab" type="button" data-mode="arquivo" aria-pressed="false">Arquivo</button>
+        </div>
+
+        <div class="mode-panel" data-mode-panel="link">
+          <div class="field">
+            <label class="field-label" for="url">Link do Instagram</label>
+            <input
+              class="url-input"
+              id="url"
+              name="url"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="https://www.instagram.com/reel/…"
+            />
+            <p class="hint">Funciona com posts e reels públicos. Se o post for privado, use o arquivo.</p>
+            <button class="btn btn-primary" id="btn-url" type="submit">
+              <span>Transcrever link</span>
+              <svg class="arrow" width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true">
+                <path d="M1 6h14M10 1l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-panel" data-mode-panel="perfil" hidden>
+          <div class="field">
+            <label class="field-label" for="perfil">Perfil do Instagram</label>
+            <input
+              class="url-input"
+              id="perfil"
+              name="perfil"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="@criador ou instagram.com/criador"
+            />
+            <p class="hint">Lista os Reels públicos, baixa um por vez com pausas e junta tudo em um único .txt. “Mais vistos” ordena pelas visualizações e pega o Top N (ex.: 5 ou 10). Sem cookies, só os 12 mais recentes aparecem — o ranking considera esses 12.</p>
+            <label class="field-label field-label-soft" for="max-reels">Máximo de Reels <span>(opcional; vazio = todos; use 5 ou 10 para um Top)</span></label>
+            <input
+              class="url-input url-input-small"
+              id="max-reels"
+              name="max_reels"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              placeholder="todos"
+            />
+            <label class="field-label field-label-soft" for="profile-order">Ordenar por</label>
+            <select class="url-input order-select" id="profile-order" name="ordenacao">
+              <option value="recentes">Mais recentes</option>
+              <option value="vistos">Mais vistos (Top por visualizações)</option>
+            </select>
+            <button class="btn btn-primary" id="btn-perfil" type="submit">
+              <span>Transcrever todos os Reels</span>
+              <svg class="arrow" width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true">
+                <path d="M1 6h14M10 1l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-panel" data-mode-panel="arquivo" hidden>
+          <div class="field">
+            <span class="field-label" id="file-label">Envie o vídeo ou áudio</span>
+            <div class="drop-wrap">
+              <label class="dropzone" id="dropzone" for="file">
+                <input
+                  class="sr-only"
+                  id="file"
+                  name="file"
+                  type="file"
+                  accept="video/*,audio/*"
+                  aria-labelledby="file-label file-title"
+                />
+                <span class="drop-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M9 12V2.5M5.2 6L9 2.2 12.8 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2.5 11.5v2.7c0 .7.6 1.3 1.3 1.3h10.4c.7 0 1.3-.6 1.3-1.3v-2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="drop-copy">
+                  <strong id="file-title">Arraste o arquivo aqui</strong>
+                  <span id="file-sub">ou clique para escolher · vídeo ou áudio · até 300 MB</span>
+                </span>
+              </label>
+              <button class="file-clear" id="file-clear" type="button" hidden aria-label="Remover arquivo selecionado">×</button>
+            </div>
+            <p class="hint">Use quando o link ou o perfil forem bloqueados pelo Instagram, ou para arquivos locais.</p>
+            <button class="btn btn-ghost" id="btn-file" type="submit" disabled>
+              <span>Transcrever arquivo</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="batch" id="batch" role="status" aria-live="polite" hidden>
+        <div class="batch-head">
+          <div>
+            <p class="batch-kicker" id="batch-kicker">Perfil</p>
+            <p class="batch-title" id="batch-title"></p>
+          </div>
+          <span class="batch-count" id="batch-count"></span>
+        </div>
+        <div class="progress" id="batch-progress" role="progressbar" aria-label="Progresso da transcrição do perfil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <i id="batch-bar"></i>
+        </div>
+        <p class="batch-sub" id="batch-sub"></p>
+        <span class="batch-link" id="batch-link" hidden></span>
+        <p class="batch-warning" id="batch-warning" hidden></p>
+        <div class="batch-actions">
+          <button class="btn btn-ghost" id="btn-cancelar-perfil" type="button" hidden>Cancelar</button>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite" hidden>
+        <div class="bars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="status-copy">
+          <p class="status-title" id="status-title"></p>
+          <p class="status-sub"><span id="status-sub"></span><span class="elapsed" id="status-elapsed" aria-hidden="true"></span></p>
+        </div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-head">
+          <div>
+            <p class="panel-kicker">Pronto</p>
+            <h2>Transcrição</h2>
+          </div>
+          <span class="result-meta" id="result-meta"></span>
+        </div>
+        <div class="paper" id="result-text" tabindex="0" aria-label="Texto transcrito"></div>
+        <p class="saved" id="saved-info" hidden>
+          <span class="dot" aria-hidden="true"></span>
+          <span>Arquivo salvo em <code id="saved-path"></code></span>
+          <a id="link-open" href="#" target="_blank" rel="noopener">Abrir .txt</a>
+        </p>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btn-download" type="button">Baixar .txt</button>
+          <button class="btn btn-ghost" id="btn-copy" type="button">Copiar texto</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p style="position:relative;z-index:1;text-align:center;padding:16px;font-family:system-ui,sans-serif">
+      Ative o JavaScript para usar o transcritor.
+    </p>
+  </noscript>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      const form = $("form");
+      const urlInput = $("url");
+      const fileInput = $("file");
+      const dropzone = $("dropzone");
+      const fileTitle = $("file-title");
+      const fileSub = $("file-sub");
+      const fileClear = $("file-clear");
+      const languageSelect = $("language");
+      const btnUrl = $("btn-url");
+      const btnFile = $("btn-file");
+      const perfilInput = $("perfil");
+      const maxReelsInput = $("max-reels");
+      const orderSelect = $("profile-order");
+      const btnPerfil = $("btn-perfil");
+      const modeTabs = Array.from(document.querySelectorAll(".mode-tab"));
+      const modePanels = Array.from(document.querySelectorAll(".mode-panel"));
+      const batchBox = $("batch");
+      const batchKicker = $("batch-kicker");
+      const batchTitle = $("batch-title");
+      const batchCount = $("batch-count");
+      const batchProgress = $("batch-progress");
+      const batchBar = $("batch-bar");
+      const batchSub = $("batch-sub");
+      const batchLink = $("batch-link");
+      const batchWarning = $("batch-warning");
+      const btnCancelarPerfil = $("btn-cancelar-perfil");
+      const statusBox = $("status");
+      const statusTitle = $("status-title");
+      const statusSub = $("status-sub");
+      const statusElapsed = $("status-elapsed");
+      const resultBox = $("result");
+      const resultText = $("result-text");
+      const resultMeta = $("result-meta");
+      const savedInfo = $("saved-info");
+      const savedPath = $("saved-path");
+      const linkOpen = $("link-open");
+      const btnDownload = $("btn-download");
+      const btnCopy = $("btn-copy");
+      const engineInfo = $("engine-info");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let arquivo = null;
+      let limiteMb = 300;
+      let textoAtual = "";
+      let arquivoUnico = null;
+      let arquivoAtual = null;
+      let carregando = false;
+      let timerId = null;
+      let modeloCarregado = false;
+      let modeloMb = null;
+      let dragDepth = 0;
+      let modoAtual = "link";
+      let perfilJobId = null;
+
+      const fmtBytes = (bytes) => {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+      };
+
+      const fmtDur = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
+
+      // ---------- status do motor ----------
+
+      async function carregarStatus() {
+        try {
+          const res = await fetch("/api/status");
+          if (!res.ok) return;
+          const info = await res.json();
+
+          if (Number.isFinite(info.limite_mb) && info.limite_mb > 0) limiteMb = info.limite_mb;
+          if (Number.isFinite(info.tamanho_modelo_mb)) modeloMb = info.tamanho_modelo_mb;
+          modeloCarregado = Boolean(info.modelo_carregado);
+
+          const partes = [`Whisper ${info.modelo}`, String(info.dispositivo || "cpu").toUpperCase()];
+          if (modeloCarregado) {
+            partes.push("modelo carregado");
+          } else {
+            partes.push(`1ª vez baixa o modelo${modeloMb ? ` (~${modeloMb} MB)` : ""}`);
+          }
+          if (info.ffmpeg === false) partes.push("decodificação direta");
+          engineInfo.textContent = partes.join(" · ");
+
+          if (!arquivo) {
+            fileSub.textContent = `ou clique para escolher · vídeo ou áudio · até ${limiteMb} MB`;
+          }
+        } catch (_) {
+          // O app funciona sem o status; é só informativo.
+        }
+      }
+
+      // ---------- estados da interface ----------
+
+      function atualizarBotoes() {
+        btnUrl.disabled = carregando;
+        btnPerfil.disabled = carregando;
+        btnFile.disabled = carregando || !arquivo;
+        urlInput.disabled = carregando;
+        perfilInput.disabled = carregando;
+        maxReelsInput.disabled = carregando;
+        orderSelect.disabled = carregando;
+        fileInput.disabled = carregando;
+        languageSelect.disabled = carregando;
+        modeTabs.forEach((btn) => { btn.disabled = carregando; });
+        fileClear.hidden = !arquivo || carregando;
+        form.setAttribute("aria-busy", String(carregando));
+        dropzone.classList.toggle("is-disabled", carregando);
+        dropzone.setAttribute("aria-disabled", String(carregando));
+      }
+
+      function pararTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function iniciarStatus(hasUrl) {
+        const t0 = Date.now();
+        const primeiroUso = !modeloCarregado;
+        const notaModelo = `Primeira execução: o modelo Whisper é baixado${modeloMb ? ` (~${modeloMb} MB)` : ""}.`;
+        const transcrevendo = {
+          titulo: "Transcrevendo o áudio…",
+          sub: "Quanto mais longo o vídeo, mais tempo leva. Pode deixar esta aba aberta.",
+        };
+
+        let fases;
+        if (hasUrl) {
+          fases = [
+            { em: 0, titulo: "Abrindo o link…", sub: "Buscando o áudio do post no Instagram." },
+            {
+              em: 7000,
+              titulo: primeiroUso ? "Carregando o Whisper…" : "Preparando o áudio…",
+              sub: primeiroUso ? notaModelo : "Normalizando para 16 kHz, mono.",
+            },
+            { em: primeiroUso ? 26000 : 11000, ...transcrevendo },
+          ];
+        } else if (primeiroUso) {
+          fases = [
+            { em: 0, titulo: "Preparando o áudio…", sub: "Normalizando para 16 kHz, mono." },
+            { em: 4000, titulo: "Carregando o Whisper…", sub: notaModelo },
+            { em: 21000, ...transcrevendo },
+          ];
+        } else {
+          fases = [
+            { em: 0, titulo: "Preparando o áudio…", sub: "Normalizando para 16 kHz, mono." },
+            { em: 4000, ...transcrevendo },
+          ];
+        }
+
+        statusBox.hidden = false;
+        statusBox.classList.remove("is-error");
+        statusBox.setAttribute("role", "status");
+        statusBox.setAttribute("aria-live", "polite");
+        statusElapsed.hidden = false;
+        statusElapsed.textContent = "";
+
+        let faseAtual = -1;
+        const tick = () => {
+          const segundos = Math.floor((Date.now() - t0) / 1000);
+          let idx = 0;
+          for (let i = 0; i < fases.length; i += 1) {
+            if (segundos >= fases[i].em) idx = i;
+          }
+          if (idx !== faseAtual) {
+            faseAtual = idx;
+            statusTitle.textContent = fases[idx].titulo;
+            statusSub.textContent = fases[idx].sub;
+          }
+          statusElapsed.textContent = ` · ${fmtDur(segundos)}`;
+        };
+
+        pararTimer();
+        tick();
+        timerId = setInterval(tick, 500);
+      }
+
+      function mostrarErro(mensagem) {
+        pararTimer();
+        if (timerId !== null) clearInterval(timerId);
+        timerId = null;
+        batchBox.hidden = true;
+        batchBox.classList.remove("is-error");
+        btnCancelarPerfil.hidden = true;
+        statusBox.hidden = false;
+        statusBox.classList.add("is-error");
+        statusBox.setAttribute("role", "alert");
+        statusBox.setAttribute("aria-live", "assertive");
+        statusTitle.textContent = "Não deu certo";
+        statusSub.textContent = mensagem;
+        statusElapsed.hidden = true;
+        statusElapsed.textContent = "";
+        resultBox.hidden = true;
+      }
+
+      async function lerErroResposta(res) {
+        const txt = await res.text().catch(() => "");
+        try {
+          const data = JSON.parse(txt);
+          if (typeof data.detail === "string") return data.detail;
+          if (Array.isArray(data.detail)) {
+            return data.detail.map((d) => d.msg || JSON.stringify(d)).join(" ");
+          }
+        } catch (_) {
+          // resposta não era JSON
+        }
+        if (txt && txt.length < 400) return txt;
+        return `Falha no servidor (HTTP ${res.status}).`;
+      }
+
+      // ---------- modos de entrada e lote de perfil ----------
+
+      function definirModo(modo) {
+        if (carregando) return;
+        modoAtual = modo;
+        modeTabs.forEach((btn) => {
+          const ativo = btn.dataset.mode === modo;
+          btn.setAttribute("aria-pressed", String(ativo));
+          btn.classList.toggle("is-active", ativo);
+        });
+        modePanels.forEach((panel) => {
+          panel.hidden = panel.dataset.modePanel !== modo;
+        });
+        if (modo !== "perfil" && perfilJobId === null) batchBox.hidden = true;
+        if (statusBox.classList.contains("is-error")) statusBox.hidden = true;
+      }
+
+      function mostrarErroPerfil(mensagem) {
+        pararTimer();
+        statusBox.hidden = true;
+        statusBox.classList.remove("is-error");
+        btnCancelarPerfil.hidden = true;
+        batchBox.hidden = false;
+        batchBox.classList.add("is-error");
+        batchBox.setAttribute("role", "alert");
+        batchBox.setAttribute("aria-live", "assertive");
+        batchKicker.textContent = "Perfil";
+        batchTitle.textContent = "Não deu certo";
+        batchSub.textContent = mensagem;
+        batchCount.textContent = "";
+        batchLink.hidden = true;
+        batchLink.textContent = "";
+        batchWarning.hidden = true;
+        batchWarning.textContent = "";
+        batchBar.style.width = "0%";
+        batchProgress.setAttribute("aria-valuenow", "0");
+        resultBox.hidden = true;
+      }
+
+      function atualizarProgressoPerfil(job) {
+        const total = Number(job.total) || 0;
+        const processados = Number(job.processados) || 0;
+        const sucessos = Number(job.sucessos) || 0;
+        const falhas = Number(job.falhas) || 0;
+        const naoProcessados = Number(job.nao_processados) || 0;
+        const percentual = Number.isFinite(job.percentual)
+          ? Math.max(0, Math.min(100, job.percentual))
+          : 0;
+
+        batchBox.hidden = false;
+        batchBox.classList.remove("is-error");
+        batchBox.setAttribute("role", "status");
+        batchBox.setAttribute("aria-live", "polite");
+        batchKicker.textContent = `Perfil @${job.perfil || ""}${
+          job.ordenacao === "vistos" ? " · mais vistos" : ""
+        }`;
+        batchBar.style.width = `${percentual}%`;
+        batchProgress.setAttribute("aria-valuenow", String(percentual));
+
+        const ativo = job.status === "listando" || job.status === "transcrevendo";
+        btnCancelarPerfil.hidden = !ativo;
+        btnCancelarPerfil.disabled = Boolean(job.cancelando);
+        btnCancelarPerfil.textContent = job.cancelando ? "Cancelando…" : "Cancelar";
+        batchLink.hidden = true;
+        batchLink.textContent = "";
+
+        if (job.status === "listando") {
+          batchCount.textContent = "";
+          batchTitle.textContent = "Buscando os Reels do perfil…";
+          batchSub.textContent = job.etapa || "Abrindo o perfil no Instagram.";
+        } else if (job.status === "transcrevendo") {
+          batchCount.textContent = total > 0 ? `${processados} / ${total}` : "";
+          const numero = total > 0 ? Math.min(total, processados + 1) : 1;
+          if ((job.etapa || "").startsWith("Aguardando")) {
+            batchTitle.textContent = `Pausa antes do vídeo ${numero} de ${total || "?"}`;
+          } else {
+            batchTitle.textContent = `Transcrevendo vídeo ${numero} de ${total || "?"}`;
+          }
+          let sub = job.etapa || "Trabalhando…";
+          if (Number.isFinite(job.duracao_s)) sub += ` · ${fmtDur(job.duracao_s)}`;
+          batchSub.textContent = sub;
+          if (job.link_atual) {
+            batchLink.textContent = job.link_atual;
+            batchLink.hidden = false;
+          }
+        } else if (job.status === "concluido") {
+          batchCount.textContent =
+            `${sucessos} de ${total} transcritos` +
+            (falhas ? ` · ${falhas} ${falhas === 1 ? "falha" : "falhas"}` : "");
+          if (naoProcessados > 0) {
+            batchTitle.textContent = "Perfil interrompido — transcrição parcial salva";
+            batchSub.textContent =
+              `${naoProcessados} ${naoProcessados === 1 ? "Reel ficou" : "Reels ficaram"} sem processar. ` +
+              "O que já foi transcrito está no .txt.";
+          } else if (falhas > 0) {
+            batchTitle.textContent = "Perfil concluído com falhas";
+            batchSub.textContent = `${sucessos} de ${total} Reels foram transcritos em um único .txt.`;
+          } else {
+            batchTitle.textContent = "Perfil concluído";
+            batchSub.textContent = "Todos os Reels foram transcritos em um único .txt.";
+          }
+        } else if (job.status === "cancelado") {
+          batchCount.textContent = total > 0 ? `${processados} / ${total}` : "";
+          batchTitle.textContent = "Transcrição cancelada";
+          batchSub.textContent =
+            sucessos > 0
+              ? `O que já tinha sido transcrito foi salvo (${sucessos} de ${total}).`
+              : "Nada foi salvo.";
+        } else if (job.status === "erro") {
+          mostrarErroPerfil(job.erro || "Não foi possível concluir a transcrição do perfil.");
+          return;
+        }
+
+        if (job.aviso) {
+          batchWarning.textContent = job.aviso;
+          batchWarning.hidden = false;
+        } else {
+          batchWarning.hidden = true;
+          batchWarning.textContent = "";
+        }
+      }
+
+      // ---------- arquivo ----------
+
+      function definirArquivo(f) {
+        if (!f) {
+          limparArquivo();
+          return;
+        }
+        if (f.size > limiteMb * 1024 * 1024) {
+          mostrarErro(`Arquivo muito grande (${fmtBytes(f.size)}). O limite é ${limiteMb} MB.`);
+          limparArquivo();
+          return;
+        }
+        arquivo = f;
+        if (statusBox.classList.contains("is-error")) statusBox.hidden = true;
+        fileTitle.textContent = f.name;
+        fileSub.textContent = `${fmtBytes(f.size)} · clique para trocar`;
+        dropzone.classList.add("has-file");
+        fileClear.hidden = false;
+        atualizarBotoes();
+      }
+
+      function limparArquivo() {
+        arquivo = null;
+        fileInput.value = "";
+        fileTitle.textContent = "Arraste o arquivo aqui";
+        fileSub.textContent = `ou clique para escolher · vídeo ou áudio · até ${limiteMb} MB`;
+        dropzone.classList.remove("has-file", "is-drag");
+        fileClear.hidden = true;
+        atualizarBotoes();
+      }
+
+      fileInput.addEventListener("change", () => {
+        definirArquivo(fileInput.files && fileInput.files[0] ? fileInput.files[0] : null);
+      });
+
+      fileClear.addEventListener("click", (e) => {
+        e.preventDefault();
+        limparArquivo();
+        fileInput.focus();
+      });
+
+      dropzone.addEventListener("dragenter", (e) => {
+        if (carregando) return;
+        e.preventDefault();
+        dragDepth += 1;
+        dropzone.classList.add("is-drag");
+      });
+
+      dropzone.addEventListener("dragover", (e) => {
+        if (carregando) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        dropzone.classList.add("is-drag");
+      });
+
+      dropzone.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropzone.classList.remove("is-drag");
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropzone.classList.remove("is-drag");
+        if (carregando) return;
+        const f = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+        if (!f) return;
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(f);
+          fileInput.files = dt.files;
+        } catch (_) {
+          // Alguns navegadores não permitem atribuir files; usamos a variável mesmo assim.
+        }
+        definirArquivo(f);
+      });
+
+      // Evita que soltar um arquivo fora da área abra o arquivo no navegador.
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => e.preventDefault());
+
+      // ---------- resultado ----------
+
+      function baixarTxt(texto) {
+        const blob = new Blob([`${texto}\n`], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "transcricao.txt";
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      function mostrarResultado(texto, arquivos) {
+        textoAtual = texto;
+        arquivoUnico = (arquivos && arquivos.salvo) || null;
+        arquivoAtual = (arquivos && arquivos.atual) || null;
+        pararTimer();
+        statusBox.hidden = true;
+        resultBox.hidden = false;
+        resultText.textContent = texto;
+        resultText.scrollTop = 0;
+
+        const palavras = texto.split(/\s+/).filter(Boolean).length;
+        resultMeta.textContent =
+          `${palavras.toLocaleString("pt-BR")} ${palavras === 1 ? "palavra" : "palavras"} · ` +
+          `${texto.length.toLocaleString("pt-BR")} caracteres`;
+
+        const nomeAtual = arquivoAtual || arquivoUnico;
+        if (nomeAtual) {
+          savedPath.textContent = `insta-transcritor/saidas/${nomeAtual}`;
+          linkOpen.href = `/api/arquivo/${encodeURIComponent(nomeAtual)}`;
+          savedInfo.hidden = false;
+        } else {
+          savedInfo.hidden = true;
+        }
+
+        btnCopy.textContent = "Copiar texto";
+        baixarTxt(texto);
+
+        if (typeof resultBox.scrollIntoView === "function") {
+          resultBox.scrollIntoView({
+            block: "nearest",
+            behavior: reduceMotion.matches ? "auto" : "smooth",
+          });
+        }
+      }
+
+      btnDownload.addEventListener("click", () => {
+        if (!textoAtual) return;
+        const nome = arquivoAtual || arquivoUnico;
+        if (nome) {
+          const a = document.createElement("a");
+          a.href = `/api/arquivo/${encodeURIComponent(nome)}?download=1`;
+          a.download = nome;
+          a.rel = "noopener";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          baixarTxt(textoAtual);
+        }
+      });
+
+      btnCopy.addEventListener("click", async () => {
+        if (!textoAtual) return;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(textoAtual);
+          ok = true;
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = textoAtual;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {
+            ok = false;
+          }
+          ta.remove();
+        }
+        btnCopy.textContent = ok ? "Copiado!" : "Não foi possível copiar";
+        setTimeout(() => {
+          btnCopy.textContent = "Copiar texto";
+        }, 1800);
+      });
+
+      // ---------- envio ----------
+
+      async function transcrever(tipo) {
+        if (carregando) return;
+
+        if (tipo === "url") {
+          const valor = urlInput.value.trim();
+          if (!valor) {
+            mostrarErro("Cole um link do Instagram primeiro.");
+            urlInput.focus();
+            return;
+          }
+          let valido = false;
+          try {
+            const u = new URL(valor);
+            valido =
+              (u.protocol === "http:" || u.protocol === "https:") &&
+              /(^|\.)(instagram\.com|instagr\.am)$/i.test(u.hostname);
+          } catch (_) {
+            valido = false;
+          }
+          if (!valido) {
+            mostrarErro("Link inválido. Cole a URL completa de um post ou reel do Instagram (instagram.com/reel/…).");
+            urlInput.focus();
+            return;
+          }
+        } else {
+          if (!arquivo) {
+            mostrarErro("Escolha um arquivo de vídeo ou áudio.");
+            fileInput.focus();
+            return;
+          }
+          if (arquivo.size > limiteMb * 1024 * 1024) {
+            mostrarErro(`Arquivo muito grande (${fmtBytes(arquivo.size)}). O limite é ${limiteMb} MB.`);
+            return;
+          }
+        }
+
+        carregando = true;
+        textoAtual = "";
+        arquivoUnico = null;
+        arquivoAtual = null;
+        resultBox.hidden = true;
+        savedInfo.hidden = true;
+        batchBox.hidden = true;
+        batchBox.classList.remove("is-error");
+        btnCancelarPerfil.hidden = true;
+        statusBox.hidden = true;
+        statusBox.classList.remove("is-error");
+        atualizarBotoes();
+
+        const fd = new FormData();
+        if (tipo === "url") {
+          fd.append("url", urlInput.value.trim());
+        } else {
+          fd.append("file", arquivo, arquivo.name);
+        }
+        fd.append("language", languageSelect.value);
+
+        iniciarStatus(tipo === "url");
+
+        try {
+          const res = await fetch("/api/transcrever", { method: "POST", body: fd });
+
+          if (!res.ok) {
+            throw new Error(await lerErroResposta(res));
+          }
+
+          const texto = (await res.text()).trim();
+          if (!texto) {
+            throw new Error("A transcrição veio vazia. Tente novamente ou use outro arquivo.");
+          }
+          mostrarResultado(texto, {
+            salvo: res.headers.get("X-Arquivo-Salvo"),
+            atual: res.headers.get("X-Arquivo-Atual"),
+          });
+        } catch (err) {
+          if (err instanceof TypeError) {
+            mostrarErro(
+              "Não foi possível falar com o servidor local. Confirme que o terminal com o uvicorn ainda está aberto e tente de novo."
+            );
+          } else {
+            mostrarErro(err && err.message ? err.message : "Erro inesperado. Tente novamente.");
+          }
+        } finally {
+          pararTimer();
+          carregando = false;
+          atualizarBotoes();
+        }
+      }
+
+      // ---------- perfil inteiro (@) ----------
+
+      async function acompanharPerfil(id) {
+        while (true) {
+          const res = await fetch(`/api/perfil/${encodeURIComponent(id)}`, { cache: "no-store" });
+          if (res.status === 404) {
+            throw new Error(
+              "O andamento do perfil não foi encontrado. Se o servidor foi reiniciado, inicie a transcrição de novo."
+            );
+          }
+          if (!res.ok) throw new Error(await lerErroResposta(res));
+          const job = await res.json();
+          atualizarProgressoPerfil(job);
+
+          if (job.status === "concluido" || job.status === "cancelado") {
+            perfilJobId = null;
+            sessionStorage.removeItem("perfilJobId");
+            if (job.arquivo) {
+              const respArquivo = await fetch(
+                `/api/arquivo/${encodeURIComponent(job.arquivo)}`,
+                { cache: "no-store" }
+              );
+              if (!respArquivo.ok) {
+                throw new Error("A transcrição terminou, mas não foi possível abrir o arquivo gerado.");
+              }
+              const texto = (await respArquivo.text()).trim();
+              if (!texto) throw new Error("O arquivo gerado veio vazio.");
+              mostrarResultado(texto, {
+                salvo: job.arquivo,
+                atual: job.arquivo_atual || "transcricao.txt",
+              });
+            }
+            return job;
+          }
+
+          if (job.status === "erro") {
+            perfilJobId = null;
+            sessionStorage.removeItem("perfilJobId");
+            mostrarErroPerfil(job.erro || "Não foi possível concluir a transcrição do perfil.");
+            return job;
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+      }
+
+      async function transcreverPerfil() {
+        if (carregando) return;
+        const valor = perfilInput.value.trim();
+        if (!valor) {
+          mostrarErroPerfil("Digite o @ de um perfil do Instagram.");
+          perfilInput.focus();
+          return;
+        }
+        const maxRaw = maxReelsInput.value.trim();
+        if (maxRaw && (!/^\d+$/.test(maxRaw) || Number(maxRaw) < 1)) {
+          mostrarErroPerfil("O máximo de Reels deve ser um número maior que zero — ou deixe vazio para todos.");
+          maxReelsInput.focus();
+          return;
+        }
+
+        carregando = true;
+        textoAtual = "";
+        arquivoUnico = null;
+        arquivoAtual = null;
+        perfilJobId = null;
+        resultBox.hidden = true;
+        savedInfo.hidden = true;
+        batchBox.hidden = false;
+        batchBox.classList.remove("is-error");
+        batchBox.setAttribute("role", "status");
+        batchBox.setAttribute("aria-live", "polite");
+        batchWarning.hidden = true;
+        batchWarning.textContent = "";
+        batchLink.hidden = true;
+        batchLink.textContent = "";
+        batchBar.style.width = "0%";
+        batchProgress.setAttribute("aria-valuenow", "0");
+        batchKicker.textContent = "Perfil";
+        batchTitle.textContent = "Preparando a transcrição do perfil…";
+        batchSub.textContent = "Enviando o pedido para o servidor local.";
+        batchCount.textContent = "";
+        btnCancelarPerfil.hidden = true;
+        statusBox.hidden = true;
+        statusBox.classList.remove("is-error");
+        atualizarBotoes();
+
+        const fd = new FormData();
+        fd.append("perfil", valor);
+        fd.append("language", languageSelect.value);
+        fd.append("ordenacao", orderSelect.value);
+        if (maxRaw) fd.append("max_reels", maxRaw);
+
+        try {
+          const res = await fetch("/api/perfil", { method: "POST", body: fd });
+          if (!res.ok) throw new Error(await lerErroResposta(res));
+          const job = await res.json();
+          perfilJobId = job.id;
+          sessionStorage.setItem("perfilJobId", job.id);
+          atualizarProgressoPerfil(job);
+          await acompanharPerfil(job.id);
+        } catch (err) {
+          perfilJobId = null;
+          sessionStorage.removeItem("perfilJobId");
+          if (err instanceof TypeError) {
+            mostrarErroPerfil(
+              "Não foi possível falar com o servidor local. Confirme que o terminal com o uvicorn ainda está aberto e tente de novo."
+            );
+          } else {
+            mostrarErroPerfil(err && err.message ? err.message : "Erro inesperado. Tente novamente.");
+          }
+        } finally {
+          carregando = false;
+          atualizarBotoes();
+        }
+      }
+
+      btnCancelarPerfil.addEventListener("click", async () => {
+        if (!perfilJobId) return;
+        btnCancelarPerfil.disabled = true;
+        btnCancelarPerfil.textContent = "Cancelando…";
+        try {
+          const res = await fetch(
+            `/api/perfil/${encodeURIComponent(perfilJobId)}/cancelar`,
+            { method: "POST" }
+          );
+          if (res.ok) {
+            const job = await res.json();
+            atualizarProgressoPerfil(job);
+          }
+        } catch (_) {
+          btnCancelarPerfil.disabled = false;
+          btnCancelarPerfil.textContent = "Cancelar";
+        }
+      });
+
+      async function retomarPerfilAtivo() {
+        let id = null;
+        try {
+          id = sessionStorage.getItem("perfilJobId");
+        } catch (_) {
+          id = null;
+        }
+        if (!id) return;
+        try {
+          const res = await fetch(`/api/perfil/${encodeURIComponent(id)}`, { cache: "no-store" });
+          if (!res.ok) {
+            sessionStorage.removeItem("perfilJobId");
+            return;
+          }
+          const job = await res.json();
+          if (job.status !== "listando" && job.status !== "transcrevendo") {
+            sessionStorage.removeItem("perfilJobId");
+            return;
+          }
+          modoAtual = "perfil";
+          modeTabs.forEach((btn) => {
+            const ativo = btn.dataset.mode === "perfil";
+            btn.setAttribute("aria-pressed", String(ativo));
+            btn.classList.toggle("is-active", ativo);
+          });
+          modePanels.forEach((panel) => {
+            panel.hidden = panel.dataset.modePanel !== "perfil";
+          });
+          carregando = true;
+          perfilJobId = job.id;
+          orderSelect.value = job.ordenacao === "vistos" ? "vistos" : "recentes";
+          resultBox.hidden = true;
+          savedInfo.hidden = true;
+          statusBox.hidden = true;
+          atualizarProgressoPerfil(job);
+          atualizarBotoes();
+          try {
+            await acompanharPerfil(job.id);
+          } catch (err) {
+            perfilJobId = null;
+            sessionStorage.removeItem("perfilJobId");
+            mostrarErroPerfil(
+              err && err.message ? err.message : "Erro ao acompanhar a transcrição do perfil."
+            );
+          } finally {
+            carregando = false;
+            atualizarBotoes();
+          }
+        } catch (_) {
+          sessionStorage.removeItem("perfilJobId");
+        }
+      }
+
+      // ---------- eventos gerais ----------
+
+      modeTabs.forEach((btn) => {
+        btn.addEventListener("click", () => definirModo(btn.dataset.mode));
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (carregando) return;
+        if (modoAtual === "perfil") {
+          transcreverPerfil();
+        } else {
+          transcrever(modoAtual === "arquivo" ? "file" : "url");
+        }
+      });
+
+      urlInput.addEventListener("input", () => {
+        if (statusBox.classList.contains("is-error")) statusBox.hidden = true;
+      });
+
+      [perfilInput, maxReelsInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          if (batchBox.classList.contains("is-error") && perfilJobId === null) {
+            batchBox.hidden = true;
+            batchBox.classList.remove("is-error");
+          }
+        });
+      });
+
+      // ---------- início ----------
+
+      atualizarBotoes();
+      carregarStatus();
+      retomarPerfilAtivo();
+    })();
+  </script>
+</body>
+</html>
